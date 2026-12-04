@@ -11,6 +11,11 @@
       "username": "demo-20261120",
       "salt": "193fd603e0cfbf16985a80df3ee26ba4",
       "digest": "841e3cc517b3942119d6d94105866c31922a90eb0be1e65a7b4fa68c7efa8b48"
+    },
+    {
+      "username": "demo1204",
+      "salt": "bb7de03212bd786f2b97829bd50abb7a",
+      "digest": "27c11a885c315a1e873c109adf8182dfe6fe5b18be7627eae757eaa6b37c26d8"
     }
   ]
 }
