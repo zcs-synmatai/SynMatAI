@@ -12,8 +12,7 @@
  root.style.setProperty('--workspace-chat-width',state.chatWidth+'px');
  const breadcrumbSource=()=>document.querySelector('.breadcrumbs strong');
  const getBreadcrumb=()=>breadcrumbSource()?.textContent?.trim()||'项目工作区';
- const syncBreadcrumbLabels=text=>document.querySelectorAll('.workspace-chat-breadcrumb span').forEach(label=>label.textContent=text||getBreadcrumb());
- function setBreadcrumb(text,{updateSource=true}={}){const value=String(text||'项目工作区');if(updateSource&&breadcrumbSource())breadcrumbSource().textContent=value;syncBreadcrumbLabels(value);document.dispatchEvent(new CustomEvent('synmat:workspace-breadcrumb',{detail:{text:value}}));return value}
+ function setBreadcrumb(text,{updateSource=true}={}){const value=String(text||'项目工作区');if(updateSource&&breadcrumbSource())breadcrumbSource().textContent=value;document.dispatchEvent(new CustomEvent('synmat:workspace-breadcrumb',{detail:{text:value}}));return value}
  function notifyWidth(reason){document.dispatchEvent(new CustomEvent('synmat:workspace-width-change',{detail:{width:state.chatWidth,mode:state.mode,reason}}))}
  function setChatWidth(value,{persist=true,reason='programmatic'}={}){state.chatWidth=clampWidth(value);root.style.setProperty('--workspace-chat-width',state.chatWidth+'px');if(persist)storage.set(state.chatWidth);document.querySelectorAll('[data-workspace-resizer]').forEach(handle=>handle.setAttribute('aria-valuenow',String(Math.round(state.chatWidth))));window.dispatchEvent(new Event('resize'));notifyWidth(reason);return state.chatWidth}
  function emphasizeTaskContent(documentOpen,{persist=false}={}){const appWidth=document.querySelector('.app')?.getBoundingClientRect?.().width||Math.max(0,(window.innerWidth||1280)-70),railWidth=conversationState().effectiveCollapsed?0:216,divider=8,previewWidth=documentOpen?Math.max(560,appWidth*.58):Math.max(320,Math.min(520,appWidth*.26));document.body.classList.toggle('workspace-document-open',!!documentOpen);return setChatWidth(appWidth-railWidth-divider-previewWidth,{persist})}
@@ -36,9 +35,8 @@
  document.addEventListener('keydown',event=>{const handle=event.target.closest('[data-workspace-resizer]');if(!handle||!document.body.matches('.task-workspace-active,.flow-canvas-active')||!['ArrowLeft','ArrowRight','Home'].includes(event.key))return;event.preventDefault();setChatWidth(event.key==='Home'?limits.home:state.chatWidth+(event.key==='ArrowLeft'?-16:16),{reason:'keyboard'})});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.conversations.overlayOpen)closeConversationOverlay()});
  compactViewport.addEventListener?.('change',event=>setViewportForced(event.matches));
- const source=breadcrumbSource();if(source)new MutationObserver(()=>syncBreadcrumbLabels()).observe(source,{childList:true,subtree:true,characterData:true});
  syncConversations({announce:false});
- const controller={routes,limits,state,activate,setBreadcrumb,getBreadcrumb,setChatWidth,getChatWidth:()=>state.chatWidth,resetChatWidth:()=>setChatWidth(limits.home),emphasizeTaskContent,emphasizePreview,balanceFlowColumns,syncBreadcrumb:()=>syncBreadcrumbLabels(),conversationState,setConversationsCollapsed,closeConversationOverlay,setViewportForced};
+ const controller={routes,limits,state,activate,setBreadcrumb,getBreadcrumb,setChatWidth,getChatWidth:()=>state.chatWidth,resetChatWidth:()=>setChatWidth(limits.home),emphasizeTaskContent,emphasizePreview,balanceFlowColumns,conversationState,setConversationsCollapsed,closeConversationOverlay,setViewportForced};
  const compatibility={activate,markup(mode,extra=''){return components.modeSwitch({mode,extra,attribute:'data-project-workspace-mode',label:'项目工作区状态'})},viewMarkup(mode,extra=''){return components.modeSwitch({mode,extra})}};
  Object.defineProperty(compatibility,'mode',{get:()=>state.mode});
  window.ProjectWorkspaceController=controller;window.ProjectWorkspace=compatibility;

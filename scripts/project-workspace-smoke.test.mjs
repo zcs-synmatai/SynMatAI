@@ -12,12 +12,12 @@ function workspaceRuntime({viewport=1280,conversationCollapsed=false}={}){
  const stored=new Map(),listeners=new Map(),classes=new Set(),style=new Map(),dispatched=[];
  if(conversationCollapsed)stored.set('synmat-workspace-conversations-collapsed','1');
  const breadcrumb={textContent:'研发 / 路线筛选 / 计算模拟'};
- const renderedBreadcrumb={textContent:''},resizer={attributes:{},setAttribute(name,value){this.attributes[name]=value}};
+ const resizer={attributes:{},setAttribute(name,value){this.attributes[name]=value}};
  const classList={add:name=>classes.add(name),remove:name=>classes.delete(name),toggle(name,force){const next=force??!classes.has(name);if(next)classes.add(name);else classes.delete(name);return next},contains:name=>classes.has(name)};
  const document={
   documentElement:{style:{setProperty:(name,value)=>style.set(name,value)}},body:{classList,matches:()=>true},
   querySelector(selector){if(selector==='.breadcrumbs strong')return breadcrumb;if(selector==='.app')return {getBoundingClientRect:()=>({width:viewport-70})};return null},
-  querySelectorAll(selector){if(selector==='.workspace-chat-breadcrumb span')return [renderedBreadcrumb];if(selector==='[data-workspace-resizer]')return [resizer];return []},
+  querySelectorAll(selector){if(selector==='[data-workspace-resizer]')return [resizer];return []},
   addEventListener(type,handler){listeners.set(type,handler)},dispatchEvent(event){dispatched.push(event);listeners.get(event.type)?.(event)}
  };
  const location={hash:'#workspace/task',pathname:'/',search:''};
@@ -29,7 +29,7 @@ function workspaceRuntime({viewport=1280,conversationCollapsed=false}={}){
  const context={document,location,history,localStorage:{getItem:key=>stored.get(key)??null,setItem:(key,value)=>stored.set(key,String(value))},MutationObserver,CustomEvent,Event,console,matchMedia:query=>({media:query,matches:viewport<=740,addEventListener(type,handler){if(type==='change')mediaListeners.push(handler)}})};
  context.window=context;context.window.addEventListener=()=>{};context.window.removeEventListener=()=>{};context.window.dispatchEvent=()=>{};
  vm.createContext(context);
- return {context,stored,classes,style,breadcrumb,renderedBreadcrumb,resizer,mediaListeners,dispatched};
+ return {context,stored,classes,style,breadcrumb,resizer,mediaListeners,dispatched};
 }
 
 test('workspace scripts load before their consumers and conversations own the active view',async()=>{
@@ -112,7 +112,7 @@ test('workspace controller switches routes, synchronizes breadcrumbs and persist
  controller.activate('flow');
  assert.equal(runtime.context.location.hash,'#workspace/flow');assert(runtime.classes.has('workspace-flow-state'));
  controller.setBreadcrumb('项目流程 / 研发');
- assert.equal(runtime.breadcrumb.textContent,'项目流程 / 研发');assert.equal(runtime.renderedBreadcrumb.textContent,'项目流程 / 研发');
+ assert.equal(runtime.breadcrumb.textContent,'项目流程 / 研发');
  assert.equal(controller.setChatWidth(1400),1400);assert.equal(runtime.style.get('--workspace-chat-width'),'1400px');assert.equal(runtime.stored.get('synmat-workspace-chat-width'),'1400');assert.equal(runtime.resizer.attributes['aria-valuenow'],'1400');
  const widthEvent=runtime.dispatched.find(event=>event.type==='synmat:workspace-width-change');assert.equal(widthEvent.detail.width,1400);assert.equal(widthEvent.detail.reason,'programmatic');
  assert.equal(controller.setChatWidth(9999),1600);assert.equal(controller.resetChatWidth(),360);
@@ -138,12 +138,12 @@ test('conversation layout has one controller-owned state at 714px, 740px and 100
  }
 });
 
-test('workspace shell CSS keeps task breadcrumbs in the AI rail and uses shared columns',async()=>{
+test('workspace shell CSS keeps the project title in the AI rail and uses shared columns',async()=>{
  const css=await source('src/styles/workspace-shell.css');
  assert.match(css,/body\.workspace-conversations-collapsed\{--workspace-conversation-width:0px\}/);
  assert.match(css,/grid-template-columns:var\(--workspace-conversation-width\) var\(--workspace-chat-width\)/);
  assert.match(css,/body\.task-workspace-active \.topbar\{display:none\}/);
- assert.match(css,/body\.task-workspace-active \.workspace-chat-breadcrumb/);
+ assert.match(css,/body\.task-workspace-active \.workspace-project-header/);
  assert.match(css,/\.research-tab-label\{min-width:0;overflow:hidden;text-overflow:ellipsis/);
  assert.match(css,/\.research-tab\.is-active/);
  assert.match(css,/\.research-task-name\{min-width:0;overflow:hidden;text-overflow:ellipsis/);
@@ -542,7 +542,7 @@ test('Supervisor conversations open workflow views while task Agent conversation
  assert.match(components,/data-conversation-new/);
  assert.match(components,/synmat:new-flow-conversation/);
  assert.doesNotMatch(components,/data-workspace-project/);
- assert.match(components,/<strong class="workspace-project-current">/);
+ assert.doesNotMatch(components,/workspace-project-current|<header>/);
  assert.match(components,/bindConversationSearch/);
  assert.match(flow,/createBlankFlowConversation/);
  assert.match(flow,/document\.addEventListener\('synmat:new-flow-conversation'/);
@@ -569,7 +569,7 @@ test('flow boundary rails label upstream inputs and downstream outputs',async()=
  assert.match(hierarchy,/向下输出/);
 });
 
-test('conversation rail shows the project name and experiment entries reuse the task workbench ELN',async()=>{
+test('workspace headers show the project name and experiment entries reuse the task workbench ELN',async()=>{
  const [components,experiments,flow,research]=await Promise.all([
   source('src/features/workflow/project-workspace-components.js'),
   source('src/features/experiments/page.js'),
@@ -577,7 +577,9 @@ test('conversation rail shows the project name and experiment entries reuse the 
   source('src/features/workflow/research.js')
  ]);
  assert.match(components,/ProjectStore\.active\?\.\(\)\?\.name/);
- assert.match(components,/<span title="\$\{safe\(projectTitle\)\}">\$\{safe\(projectTitle\)\}<\/span>/);
+ assert.match(components,/<span data-project-name>/);
+ assert.match(research,/ProjectWorkspaceComponents\.projectHeader\(\)/);
+ assert.match(flow,/ProjectWorkspaceComponents\.projectHeader\(\)/);
  assert.doesNotMatch(experiments,/\$\{id\?\(current\(\)\?eln\(current\(\)/);
  assert.match(experiments,/function workspaceTarget\(e\)/);
  assert.match(experiments,/previewType:'experiment'/);

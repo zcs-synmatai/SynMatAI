@@ -44,10 +44,9 @@
  }
  const calculationPreview=workbench?.querySelector(':scope>.right-workspace');
  if(calculationPreview&&!calculationPreview.querySelector(':scope>.calculation-workspace-head'))calculationPreview.insertAdjacentHTML('afterbegin','<div class="calculation-workspace-head">'+ProjectWorkspace.markup('task')+'</div>');
- if(workbench&&copilot&&!copilot.querySelector(':scope>.workspace-chat-breadcrumb'))copilot.insertAdjacentHTML('afterbegin',components.breadcrumb(controller.getBreadcrumb()));
+ if(workbench&&copilot&&!copilot.querySelector(':scope>.workspace-project-header'))copilot.insertAdjacentHTML('afterbegin',components.projectHeader());
  if(workbench&&copilot&&!workbench.querySelector('[data-workspace-resizer]'))copilot.insertAdjacentHTML('afterend',components.resizer({className:'workspace-static-resizer',value:controller.getChatWidth()}));
  syncConversationLauncher();
- controller.syncBreadcrumb();
  document.addEventListener('click',event=>{
   const stableConversationToggle=event.target.closest('[data-workspace-conversation-toggle]');
   if(stableConversationToggle){const current=controller.conversationState(),expanded=!current.effectiveCollapsed||current.overlayOpen;controller.setConversationsCollapsed(expanded);return}
