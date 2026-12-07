@@ -56,7 +56,8 @@ test('workspace scripts load before their consumers and conversations own the ac
  assert.match(researchCss,/\.research-asset-pending/);
  assert.match(researchCss,/\.research-pending-upload/);
  assert.match(research,/row\.ondblclick/);assert.match(research,/row\.onkeydown/);
- assert.match(research,/dock!==['"]assets['"].*closest\(['"]\.research-dock,\[data-dock\]/);
+ assert.doesNotMatch(research,/data-dock="(?:assets|todos)"/);
+ assert.match(research,/closest\('\.research-dock,\[data-add="assets"\]'\)/);
  assert.match(research,/class="research-tab-label"/);assert.match(research,/class="research-tab-close"/);
  assert.match(research,/class="research-agent-name"/);assert.match(research,/class="research-task-name"/);
  assert.doesNotMatch(research,/workspaceSwitcherMarkup/);
@@ -540,7 +541,8 @@ test('Supervisor conversations open workflow views while task Agent conversation
  assert.match(components,/data-conversation-search-toggle/);
  assert.match(components,/data-conversation-new/);
  assert.match(components,/synmat:new-flow-conversation/);
- assert.match(components,/data-workspace-project/);
+ assert.doesNotMatch(components,/data-workspace-project/);
+ assert.match(components,/<strong class="workspace-project-current">/);
  assert.match(components,/bindConversationSearch/);
  assert.match(flow,/createBlankFlowConversation/);
  assert.match(flow,/document\.addEventListener\('synmat:new-flow-conversation'/);
